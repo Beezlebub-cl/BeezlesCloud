@@ -24,7 +24,7 @@ struct StreamSettingsTests {
         #expect(settings.codec == .automatic)
         #expect(settings.codec.resolvedCodec == .h265)
         #expect(settings.colorPreference == .automatic)
-        #expect(settings.chromaFormat == .yuv444)
+        #expect(settings.chromaFormat == .yuv420)
         #expect(settings.keyboardLayout == StreamSettings.defaultKeyboardLayout)
         #expect(settings.gameLanguage == StreamSettings.automaticGameLanguage)
         #expect(settings.enableL4S)
@@ -191,7 +191,7 @@ struct StreamSettingsTests {
 
         let decoded = try JSONDecoder().decode(StreamSettings.self, from: data)
 
-        #expect(decoded.chromaFormat == .yuv444)
+        #expect(decoded.chromaFormat == .yuv420)
         #expect(decoded.resolution == "3840x2160")
         #expect(decoded.maxBitrateKbps == 50000)
     }

@@ -1419,7 +1419,7 @@ final class CloudNowUITests: XCTestCase {
 
         let chroma = element("settings.stream-quality.chroma-sampling", in: app)
         XCTAssertTrue(chroma.waitForExistence(timeout: 3))
-        XCTAssertTrue(waitForAccessibilityText("4:4:4", in: chroma))
+        XCTAssertTrue(waitForAccessibilityText("4:2:0", in: chroma))
         let focusedChroma = focusedElement(labeled: "Chroma Sampling", in: app)
         for _ in 0 ..< 30 {
             if focusedChroma.exists {
@@ -1438,31 +1438,31 @@ final class CloudNowUITests: XCTestCase {
         let yuv444 = app.buttons[yuv444Identifier]
         let yuv420Row = app.cells.containing(.button, identifier: yuv420Identifier).firstMatch
         let yuv444Row = app.cells.containing(.button, identifier: yuv444Identifier).firstMatch
-        XCTAssertTrue(yuv444.waitForExistence(timeout: 3))
-        XCTAssertTrue(yuv444.isSelected)
-        attachScreenshot(of: app, named: "gfn-chroma-sampling-4-4-4-settings")
+        XCTAssertTrue(yuv420.waitForExistence(timeout: 3))
+        XCTAssertTrue(yuv420.isSelected)
+        attachScreenshot(of: app, named: "gfn-chroma-sampling-4-2-0-settings")
         // Verify the option's native Form cell owns focus before sending Select.
-        focusAndSelect(yuv420Row, directions: [.up, .down], pressesPerDirection: 3)
+        focusAndSelect(yuv444Row, directions: [.up, .down], pressesPerDirection: 3)
         XCTAssertTrue(page.waitForNonExistence(timeout: 8))
-        XCTAssertTrue(waitForAccessibilityText("4:2:0", in: chroma))
+        XCTAssertTrue(waitForAccessibilityText("4:4:4", in: chroma))
 
         XCTAssertTrue(focusedChroma.waitForExistence(timeout: 3))
         XCUIRemote.shared.press(.select)
         XCTAssertTrue(page.waitForExistence(timeout: 3))
-        XCTAssertTrue(yuv420.isSelected)
-        XCTAssertFalse(yuv444.isSelected)
+        XCTAssertTrue(yuv444.isSelected)
+        XCTAssertFalse(yuv420.isSelected)
 
-        focus(yuv444Row, directions: [.down, .up], pressesPerDirection: 3)
+        focus(yuv420Row, directions: [.down, .up], pressesPerDirection: 3)
         XCUIRemote.shared.press(.menu)
         XCTAssertTrue(page.waitForNonExistence(timeout: 8))
         XCTAssertTrue(focusedChroma.waitForExistence(timeout: 3))
-        XCTAssertTrue(waitForAccessibilityText("4:2:0", in: chroma))
+        XCTAssertTrue(waitForAccessibilityText("4:4:4", in: chroma))
         XCUIRemote.shared.press(.select)
         XCTAssertTrue(page.waitForExistence(timeout: 3))
-        XCTAssertTrue(yuv420.isSelected)
-        focusAndSelect(yuv444Row, directions: [.down, .up], pressesPerDirection: 3)
+        XCTAssertTrue(yuv444.isSelected)
+        focusAndSelect(yuv420Row, directions: [.down, .up], pressesPerDirection: 3)
         XCTAssertTrue(page.waitForNonExistence(timeout: 8))
-        XCTAssertTrue(waitForAccessibilityText("4:4:4", in: chroma))
+        XCTAssertTrue(waitForAccessibilityText("4:2:0", in: chroma))
     }
 
     @MainActor

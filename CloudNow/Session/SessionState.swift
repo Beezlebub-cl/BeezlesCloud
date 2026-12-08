@@ -29,7 +29,7 @@ nonisolated struct StreamSettings: Codable, Equatable {
 
     var codec: VideoCodec = .automatic
     var colorPreference: ColorModePreference = .automatic
-    var chromaFormat: ChromaFormat = .yuv444
+    var chromaFormat: ChromaFormat = .yuv420
     var keyboardLayout: String = Self.defaultKeyboardLayout
     var gameLanguage: String = Self.defaultGameLanguage
     var enableL4S: Bool = true
@@ -626,7 +626,7 @@ nonisolated enum ChromaFormat: String, Codable, CaseIterable {
 
     init(from decoder: Decoder) throws {
         let raw = try? decoder.singleValueContainer().decode(String.self)
-        self = raw.flatMap(Self.init(rawValue:)) ?? .yuv444
+        self = raw.flatMap(Self.init(rawValue:)) ?? .yuv420
     }
 }
 
