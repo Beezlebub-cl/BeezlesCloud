@@ -41,8 +41,10 @@ struct FocusShelfScreen<Accessory: View>: View {
     @State private var accent: Color = .white
     @FocusState private var focus: FocusTarget?
 
+    /// Room for the GFN menu and tab bar, which stay on screen above a shelf that never scrolls.
+    /// Overlapping them confuses the focus engine's choice of the next button.
     private static var tabBarClearance: CGFloat {
-        44
+        64
     }
 
     private enum FocusTarget: Hashable {
@@ -120,7 +122,6 @@ struct FocusShelfScreen<Accessory: View>: View {
                     shelf
                 }
             }
-            // The shelf never scrolls, so the tab bar stays on screen; start below it.
             .padding(.top, Self.tabBarClearance)
             .padding(.horizontal, 40)
             .padding(.bottom, 10)
@@ -342,7 +343,7 @@ private struct FocusShelfCarousel: View {
 
     static let cardSize = CGSize(width: 236, height: 354)
     static let focusedScale: CGFloat = 1.22
-    static let height: CGFloat = 500
+    static let height: CGFloat = 470
     private static let spacing: CGFloat = 36
     private static let focusPush: CGFloat = 44
     private static let visibleRadius = 5
