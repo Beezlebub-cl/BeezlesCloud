@@ -11,14 +11,6 @@ on:
         description: New, unused build number
         required: true
         type: string
-      include_external_testers:
-        description: Include external testers
-        type: boolean
-        default: true
-      what_to_test:
-        description: Optional TestFlight notes for external distribution
-        required: false
-        type: string
 
 run-name: Manual TestFlight release
 
@@ -46,16 +38,16 @@ jobs:
         run: |
           set -euo pipefail
           case "$GITHUB_ACTOR" in
-            owenselles|aarikmudgal) ;;
-            *) echo "::error::Only owenselles and aarikmudgal may release to TestFlight."; exit 1 ;;
+            Beezlebub-cl) ;;
+            *) echo "::error::Only Beezlebub-cl may release to TestFlight."; exit 1 ;;
           esac
           case "$GITHUB_ACTOR:$ACTOR_ID" in
-            owenselles:16057141|aarikmudgal:29233905) ;;
+            Beezlebub-cl:334740925) ;;
             *) echo "::error::GitHub account identity does not match."; exit 1 ;;
           esac
           test "$TRIGGERING_ACTOR" = "$GITHUB_ACTOR"
-          test "$GITHUB_REPOSITORY" = "owenselles/CloudNow"
-          test "$REPOSITORY_ID" = "1207891965"
+          test "$GITHUB_REPOSITORY" = "Beezlebub-cl/BeezlesCloud"
+          test "$REPOSITORY_ID" = "1488129239"
           test "$GITHUB_EVENT_NAME" = "workflow_dispatch"
           test "$GITHUB_REF" = "refs/heads/main"
           test "$GITHUB_RUN_ATTEMPT" = "1"
@@ -121,13 +113,12 @@ jobs:
     needs: build
     # Repeat the guard here: rerunning only this job must not reuse authorization.
     if: >-
-      ${{ github.repository == 'owenselles/CloudNow' &&
-          github.repository_id == '1207891965' &&
+      ${{ github.repository == 'Beezlebub-cl/BeezlesCloud' &&
+          github.repository_id == '1488129239' &&
           github.event_name == 'workflow_dispatch' &&
           github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
           github.triggering_actor == github.actor &&
-          ((github.actor == 'owenselles' && github.actor_id == '16057141') ||
-           (github.actor == 'aarikmudgal' && github.actor_id == '29233905')) }}
+          github.actor == 'Beezlebub-cl' && github.actor_id == '334740925' }}
     runs-on: macos-26
     timeout-minutes: 360
     environment: testflight
@@ -204,14 +195,3 @@ jobs:
         if: always()
         run: bash Scripts/Release/sign-testflight.sh --cleanup
 
-      - name: Distribute to external TestFlight testers
-        if: ${{ inputs.include_external_testers }}
-        env:
-          APPLE_BUNDLE_ID: ${{ secrets.APPLE_BUNDLE_ID }}
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
-          VERSION: ${{ inputs.version }}
-          BUILD_NUMBER: ${{ inputs.build_number }}
-          WHAT_TO_TEST: ${{ inputs.what_to_test }}
-        run: python3 Scripts/Release/distribute-testflight.py
