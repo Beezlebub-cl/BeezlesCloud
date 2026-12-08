@@ -12,8 +12,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 key_path="$upload_dir/AuthKey_$ASC_KEY_ID.p8"
 # Rebuild the PEM so a key pasted with spaces or lost line breaks still loads.
-key_body="$(printf '%s' "$ASC_PRIVATE_KEY" | sed -e 's/-----BEGIN PRIVATE KEY-----//' -e 's/-----END PRIVATE KEY-----//' | tr -d ' \t\r\n')"
-[[ "$key_body" =~ ^[A-Za-z0-9+/]+=*$ ]] || { echo "::error::ASC_PRIVATE_KEY is not a valid .p8 key. Paste the whole file again."; exit 1; }
+# Phones can also turn the ----- around BEGIN/END into long dashes, so drop those
+# labels and anything that is not base64 before checking the key decodes.
+key_body="$(printf '%s' "$ASC_PRIVATE_KEY" | LC_ALL=C sed -E -e 's/(BEGIN|END) PRIVATE KEY//g' | LC_ALL=C tr -cd 'A-Za-z0-9+/=')"
+key_bytes="$(printf '%s' "$key_body" | base64 --decode 2>/dev/null | wc -c | tr -d ' ')" || key_bytes=0
+(( key_bytes >= 100 )) || { echo "::error::ASC_PRIVATE_KEY is not a valid .p8 key (${#key_body} key characters found). Paste the whole file again."; exit 1; }
+unset key_bytes
 {
   printf -- '-----BEGIN PRIVATE KEY-----\n'
   printf '%s\n' "$key_body" | fold -w 64
