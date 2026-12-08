@@ -19,6 +19,12 @@ struct MainTabView: View {
     ) {
         _viewModel = State(initialValue: viewModel)
         self.loadsRemoteData = loadsRemoteData
+        #if DEBUG
+            // Lets simulator screenshots open a tab directly instead of navigating by remote.
+            if ProcessInfo.processInfo.arguments.contains("--cloudnow-ui-open-library") {
+                _selectedTab = State(initialValue: .library)
+            }
+        #endif
     }
 
     var body: some View {

@@ -32,12 +32,13 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/screenshots"
-          shopt -s globstar nullglob
-          bundles=(TestArtifacts/**/*.xcresult)
-          [[ ${#bundles[@]} -gt 0 ]] || { echo "::error::No test result bundle; the test did not build or run."; exit 1; }
-          for bundle in "${bundles[@]}"; do
+          find . -name '*.xcresult' -type d -prune -print
+          found=0
+          while IFS= read -r bundle; do
+            found=1
             xcrun xcresulttool export attachments --path "$bundle" --output-path "$RUNNER_TEMP/screenshots"
-          done
+          done < <(find . -name '*.xcresult' -type d -prune)
+          [[ $found -eq 1 ]] || { echo "::error::No test result bundle; the test did not build or run."; exit 1; }
           ls -la "$RUNNER_TEMP/screenshots"
 
       - name: Upload screenshots

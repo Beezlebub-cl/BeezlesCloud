@@ -2572,20 +2572,18 @@ final class CloudNowUITests: XCTestCase {
         settle(seconds: 1)
         attachScreenshot(of: app, named: "design-3-home-actions-focused")
 
-        let library = app.buttons["Library"]
-        for _ in 0 ..< 4 where !library.hasFocus && !app.buttons["Home"].hasFocus {
-            XCUIRemote.shared.press(.up)
-        }
-        selectTab(library, movingRight: 2)
+        app.terminate()
+        app.launchArguments.append("--cloudnow-ui-open-library")
+        app.launch()
+        XCTAssertTrue(element("main-navigation", in: app).waitForExistence(timeout: 10))
         settle(seconds: 3)
         attachScreenshot(of: app, named: "design-4-library")
 
-        XCUIRemote.shared.press(.down)
-        XCUIRemote.shared.press(.down)
-        XCUIRemote.shared.press(.down)
+        XCUIRemote.shared.press(.right)
+        XCUIRemote.shared.press(.right)
         XCUIRemote.shared.press(.right)
         settle(seconds: 2)
-        attachScreenshot(of: app, named: "design-5-library-shelf")
+        attachScreenshot(of: app, named: "design-5-library-moved-right")
     }
 
     private func settle(seconds: TimeInterval) {
