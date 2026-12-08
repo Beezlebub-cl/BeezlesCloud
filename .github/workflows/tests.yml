@@ -1,10 +1,8 @@
 name: Tests
 
+# Manual only: releases run unit tests on their own runner, so pushes do not queue extra macOS jobs.
 on:
-  pull_request:
-    branches: ["**"]
-  push:
-    branches: ["**"]
+  workflow_dispatch:
 
 permissions:
   contents: read
