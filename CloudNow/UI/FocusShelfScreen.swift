@@ -41,6 +41,10 @@ struct FocusShelfScreen<Accessory: View>: View {
     @State private var accent: Color = .white
     @FocusState private var focus: FocusTarget?
 
+    private static var tabBarClearance: CGFloat {
+        44
+    }
+
     private enum FocusTarget: Hashable {
         case section(String)
         case action(String)
@@ -116,6 +120,8 @@ struct FocusShelfScreen<Accessory: View>: View {
                     shelf
                 }
             }
+            // The shelf never scrolls, so the tab bar stays on screen; start below it.
+            .padding(.top, Self.tabBarClearance)
             .padding(.horizontal, 40)
             .padding(.bottom, 10)
         }
@@ -244,7 +250,7 @@ struct FocusShelfScreen<Accessory: View>: View {
             default: break
             }
         }
-        .handlesCarouselControllerNavigation(
+        .handlesShelfControllerNavigation(
             isEnabled: focus == .shelf,
             onPrevious: { switchSection(by: -1) },
             onNext: { switchSection(by: 1) }

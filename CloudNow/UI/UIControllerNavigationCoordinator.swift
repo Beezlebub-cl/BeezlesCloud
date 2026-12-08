@@ -6,6 +6,7 @@ import UIKit
 enum UIControllerNavigationMode: Equatable {
     case tabs
     case carousel
+    case shelf
     case modal
     case streaming
 }
@@ -149,6 +150,19 @@ final class UIControllerNavigationCoordinator {
             gamepad.rightThumbstick.left.pressedChangedHandler = previousHandler
             gamepad.leftThumbstick.right.pressedChangedHandler = nextHandler
             gamepad.rightThumbstick.right.pressedChangedHandler = nextHandler
+        case .shelf:
+            // Thumbsticks stay with the focus engine, which moves through the shelf;
+            // the shoulders switch shelf sections.
+            gamepad.leftShoulder.pressedChangedHandler = handler(
+                for: actions.previous,
+                expectedMode: .shelf,
+                requiresUnobscuredUI: true
+            )
+            gamepad.rightShoulder.pressedChangedHandler = handler(
+                for: actions.next,
+                expectedMode: .shelf,
+                requiresUnobscuredUI: true
+            )
         case .modal, .streaming:
             break
         }
@@ -254,6 +268,40 @@ private struct CarouselControllerNavigation: ViewModifier {
     }
 }
 
+private struct ShelfControllerNavigation: ViewModifier {
+    @Environment(UIControllerNavigationCoordinator.self) private var coordinator
+    @State private var contextID = UUID()
+
+    let isEnabled: Bool
+    let onPrevious: () -> Void
+    let onNext: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear(perform: updateContext)
+            .onChange(of: isEnabled) {
+                updateContext()
+            }
+            .onDisappear {
+                coordinator.deactivateContext(id: contextID)
+            }
+    }
+
+    /// Only a focused shelf owns the shoulders; otherwise they switch tabs as usual.
+    private func updateContext() {
+        if isEnabled {
+            coordinator.activateContext(
+                id: contextID,
+                mode: .shelf,
+                onPrevious: onPrevious,
+                onNext: onNext
+            )
+        } else {
+            coordinator.deactivateContext(id: contextID)
+        }
+    }
+}
+
 extension View {
     func blocksGlobalControllerNavigation(
         mode: UIControllerNavigationMode = .modal
@@ -267,6 +315,18 @@ extension View {
         onNext: @escaping () -> Void
     ) -> some View {
         modifier(CarouselControllerNavigation(
+            isEnabled: isEnabled,
+            onPrevious: onPrevious,
+            onNext: onNext
+        ))
+    }
+
+    func handlesShelfControllerNavigation(
+        isEnabled: Bool,
+        onPrevious: @escaping () -> Void,
+        onNext: @escaping () -> Void
+    ) -> some View {
+        modifier(ShelfControllerNavigation(
             isEnabled: isEnabled,
             onPrevious: onPrevious,
             onNext: onNext

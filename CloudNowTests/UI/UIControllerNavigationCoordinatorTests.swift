@@ -43,6 +43,26 @@ struct UIControllerNavigationCoordinatorTests {
         coordinator.deactivateContext(id: carouselContext)
         #expect(coordinator.activeMode == .tabs)
     }
+
+    @MainActor
+    @Test("A stream over the shelf hands the shoulders back to the shelf when it closes")
+    func streamRestoresShelfMode() {
+        let coordinator = UIControllerNavigationCoordinator()
+        let shelfContext = UUID()
+        let streamContext = UUID()
+
+        coordinator.activateContext(id: shelfContext, mode: .shelf)
+        #expect(coordinator.activeMode == .shelf)
+
+        coordinator.activateContext(id: streamContext, mode: .streaming)
+        #expect(coordinator.activeMode == .streaming)
+
+        coordinator.deactivateContext(id: streamContext)
+        #expect(coordinator.activeMode == .shelf)
+
+        coordinator.deactivateContext(id: shelfContext)
+        #expect(coordinator.activeMode == .tabs)
+    }
 }
 
 @Suite("Top-level controller navigation ring")
