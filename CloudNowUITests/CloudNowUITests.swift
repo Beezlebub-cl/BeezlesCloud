@@ -2551,7 +2551,6 @@ final class CloudNowUITests: XCTestCase {
         XCTAssertTrue(element("xbox-device-code-login.code", in: app).exists)
     }
 
-    @MainActor
     /// Captures Home and Library with the design gallery so the shelf layout can be reviewed.
     @MainActor
     func testDesignGalleryScreenshots() {
@@ -2593,6 +2592,7 @@ final class CloudNowUITests: XCTestCase {
         RunLoop.current.run(until: Date().addingTimeInterval(seconds))
     }
 
+    @MainActor
     private func attachScreenshot(
         of app: XCUIApplication,
         named name: String
