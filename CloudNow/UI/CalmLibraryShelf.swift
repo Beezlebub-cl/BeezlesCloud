@@ -36,7 +36,7 @@ struct CalmLibraryShelf: View {
     }
 
     private static let backdropPixelSize = 320
-    private static let cardSize = CGSize(width: 260, height: 390)
+    private static let cardSize = CGSize(width: 240, height: 360)
 
     var body: some View {
         let items = games(in: shelf)
@@ -203,7 +203,7 @@ struct CalmLibraryShelf: View {
                         .id(game.id)
                     }
                 }
-                .padding(.vertical, 50)
+                .padding(.vertical, 40)
             }
             .scrollIndicators(.hidden)
             .scrollClipDisabled()

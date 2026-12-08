@@ -27,10 +27,36 @@ struct LibraryView: View {
         GridItem(.adaptive(minimum: 220, maximum: 260), spacing: 40),
     ]
 
+    /// The calm shelf is shown unless the grid was chosen or a search or filter is active.
+    private var showsShelf: Bool {
+        !usesGridLayout
+            && viewModel.librarySearchText.isEmpty
+            && viewModel.libraryFilterState.isEmpty
+            && !viewModel.libraryGames.isEmpty
+    }
+
     var body: some View {
         @Bindable var viewModel = viewModel
 
-        ZStack {
+        // The tvOS search field opens an inline keyboard at the top of the screen. The grid
+        // scrolls it away; the shelf does not scroll, so the field would trap focus above it.
+        if showsShelf {
+            libraryScreen
+        } else {
+            libraryScreen
+                .searchable(
+                    text: $viewModel.librarySearchText,
+                    prompt: viewModel.libraryGames.isEmpty
+                        ? Text(L10n.text("loading_library"))
+                        : Text(L10n.format("search_games_count", viewModel.libraryGames.count))
+                )
+        }
+    }
+
+    private var libraryScreen: some View {
+        @Bindable var viewModel = viewModel
+
+        return ZStack {
             if viewModel.libraryGames.isEmpty, viewModel.isLibraryLoading {
                 CloudCatalogLoadingGrid()
             } else if viewModel.libraryGames.isEmpty {
@@ -61,6 +87,11 @@ struct LibraryView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
+                    if usesGridLayout {
+                        // The shelf has no search or filter controls, so start it unfiltered.
+                        viewModel.librarySearchText = ""
+                        viewModel.libraryFilterState.clear()
+                    }
                     usesGridLayout.toggle()
                 } label: {
                     Label(
@@ -79,12 +110,6 @@ struct LibraryView: View {
                 .accessibilityIdentifier("reloadLibraryFromGeForceNowButton")
             }
         }
-        .searchable(
-            text: $viewModel.librarySearchText,
-            prompt: viewModel.libraryGames.isEmpty
-                ? Text(L10n.text("loading_library"))
-                : Text(L10n.format("search_games_count", viewModel.libraryGames.count))
-        )
     }
 
     private func restoreCarouselFocus() {
@@ -104,11 +129,8 @@ struct LibraryView: View {
     @ViewBuilder
     private var gameContent: some View {
         let visibleGames = viewModel.filteredLibraryGames
-        let needsGrid = usesGridLayout
-            || !viewModel.librarySearchText.isEmpty
-            || !viewModel.libraryFilterState.isEmpty
 
-        if needsGrid {
+        if !showsShelf {
             gameGrid(visibleGames)
         } else {
             CalmLibraryShelf(
