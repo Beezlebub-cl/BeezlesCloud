@@ -133,14 +133,48 @@ struct LibraryView: View {
         if !showsShelf {
             gameGrid(visibleGames)
         } else {
-            CalmLibraryShelf(
-                games: visibleGames,
-                onPlay: onPlay,
-                onSelect: { game in
-                    carouselRequest = CarouselRequest(games: visibleGames, startId: game.id)
+            FocusShelfScreen(
+                sections: shelfSections(visibleGames),
+                emptyMessage: L10n.text("library_empty"),
+                actions: { game, games in shelfActions(for: game, in: games) },
+                onOpen: { game, games in
+                    carouselRequest = CarouselRequest(games: games, startId: game.id)
                 }
             )
         }
+    }
+
+    private func shelfSections(_ games: [GameInfo]) -> [FocusShelfSection] {
+        let byID = Dictionary(games.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        var sections = [FocusShelfSection(id: "all", title: L10n.text("all"), games: games)]
+        let favorites = games.filter { viewModel.favoriteIds.contains($0.id) }
+        if !favorites.isEmpty {
+            sections.append(FocusShelfSection(id: "favorites", title: L10n.text("favorites"), games: favorites))
+        }
+        let recent = viewModel.recentlyPlayedIds.compactMap { byID[$0] }
+        if !recent.isEmpty {
+            sections.append(FocusShelfSection(id: "recent", title: L10n.text("recently_played"), games: recent))
+        }
+        return sections
+    }
+
+    private func shelfActions(for game: GameInfo, in games: [GameInfo]) -> [FocusShelfAction] {
+        let isFavorite = viewModel.favoriteIds.contains(game.id)
+        return [
+            FocusShelfAction(id: "play", title: L10n.text("play"), systemImage: "play.fill", isProminent: true) {
+                onPlay(game)
+            },
+            FocusShelfAction(id: "details", title: L10n.text("details"), systemImage: "info.circle") {
+                carouselRequest = CarouselRequest(games: games, startId: game.id)
+            },
+            FocusShelfAction(
+                id: "favorite",
+                title: L10n.text(isFavorite ? "remove_from_favorites" : "add_to_favorites"),
+                systemImage: isFavorite ? "star.fill" : "star"
+            ) {
+                viewModel.toggleFavorite(game.id)
+            },
+        ]
     }
 
     private func gameGrid(_ visibleGames: [GameInfo]) -> some View {

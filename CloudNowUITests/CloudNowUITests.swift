@@ -2552,6 +2552,47 @@ final class CloudNowUITests: XCTestCase {
     }
 
     @MainActor
+    /// Captures Home and Library with the design gallery so the shelf layout can be reviewed.
+    @MainActor
+    func testDesignGalleryScreenshots() {
+        let app = makeApp(extraArguments: ["--cloudnow-ui-design-gallery"])
+        if let index = app.launchArguments.firstIndex(of: "-libraryUsesGridLayout") {
+            app.launchArguments[index + 1] = "NO"
+        }
+        app.launch()
+        XCTAssertTrue(element("home-screen", in: app).waitForExistence(timeout: 10))
+        settle(seconds: 3)
+        attachScreenshot(of: app, named: "design-1-home")
+
+        XCUIRemote.shared.press(.right)
+        XCUIRemote.shared.press(.right)
+        settle(seconds: 2)
+        attachScreenshot(of: app, named: "design-2-home-moved-right")
+
+        XCUIRemote.shared.press(.up)
+        settle(seconds: 1)
+        attachScreenshot(of: app, named: "design-3-home-actions-focused")
+
+        let library = app.buttons["Library"]
+        for _ in 0 ..< 4 where !library.hasFocus && !app.buttons["Home"].hasFocus {
+            XCUIRemote.shared.press(.up)
+        }
+        selectTab(library, movingRight: 2)
+        settle(seconds: 3)
+        attachScreenshot(of: app, named: "design-4-library")
+
+        XCUIRemote.shared.press(.down)
+        XCUIRemote.shared.press(.down)
+        XCUIRemote.shared.press(.down)
+        XCUIRemote.shared.press(.right)
+        settle(seconds: 2)
+        attachScreenshot(of: app, named: "design-5-library-shelf")
+    }
+
+    private func settle(seconds: TimeInterval) {
+        RunLoop.current.run(until: Date().addingTimeInterval(seconds))
+    }
+
     private func attachScreenshot(
         of app: XCUIApplication,
         named name: String

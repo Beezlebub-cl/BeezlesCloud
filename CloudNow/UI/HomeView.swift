@@ -9,13 +9,10 @@ struct HomeView: View {
     @Environment(CloudSessionCoordinator.self) private var cloudSessionCoordinator
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var carouselRequest: CarouselRequest?
-    @State private var carouselSourceFocus: HomeGameFocus?
-    @State private var restoreScrollTarget: HomeGameFocus?
     @State private var sessionToEnd: String?
     @State private var endingDiscoveredSessionID: String?
     @State private var failedSessionEndID: String?
     @State private var isRefreshingSessionStatus = false
-    @FocusState private var focusedGame: HomeGameFocus?
 
     var body: some View {
         ZStack {
@@ -36,86 +33,27 @@ struct HomeView: View {
                         .padding(.bottom, 60)
                     }
                 }
-            } else if viewModel.continuePlaying.isEmpty, viewModel.recentlyPlayedGames.isEmpty, viewModel.favoriteGames.isEmpty, activeResumable == nil, !showsSessionStatusNotice {
+            } else if viewModel.continuePlaying.isEmpty, viewModel.recentlyPlayedGames.isEmpty, viewModel.favoriteGames.isEmpty, viewModel.libraryGames.isEmpty, activeResumable == nil, !showsSessionStatusNotice {
                 emptyState
             } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 0) {
-                            if showsSessionStatusNotice {
-                                sessionStatusNotice
-                            }
-                            let heroGame: GameInfo? = activeResumable == nil && discoveredSessionGame == nil
-                                ? (viewModel.continuePlaying.first ?? viewModel.recentlyPlayedGames.first ?? viewModel.favoriteGames.first)
-                                : nil
-                            if let rs = activeResumable {
-                                resumeBanner(rs)
-                            } else if let session = discoveredSession,
-                                      let game = discoveredSessionGame
-                            {
-                                discoveredSessionBanner(session, game: game)
-                            } else if let hero = heroGame {
-                                heroBanner(hero)
-                            }
-
-                            VStack(alignment: .leading, spacing: 48) {
-                                if !viewModel.continuePlaying.isEmpty {
-                                    gameRow(
-                                        row: .continuePlaying,
-                                        title: L10n.text("resume_stream"),
-                                        games: viewModel.continuePlaying,
-                                        badge: viewModel.activeSessionsLoadPhase == .loaded
-                                            ? L10n.text("session_active")
-                                            : L10n.text("last_known_session")
-                                    )
-                                }
-                                let recentWithoutHero = viewModel.recentlyPlayedGames.filter { $0.id != heroGame?.id }
-                                if !recentWithoutHero.isEmpty {
-                                    gameRow(
-                                        row: .recent,
-                                        title: L10n.text("recently_played"),
-                                        games: recentWithoutHero
-                                    )
-                                }
-                                if !viewModel.favoriteGames.isEmpty {
-                                    gameRow(
-                                        row: .favorites,
-                                        title: L10n.text("favorites"),
-                                        games: viewModel.favoriteGames,
-                                        isFavoritesRow: true
-                                    )
-                                }
-                            }
-                            .padding(.top, 48)
-                            .padding(.bottom, 60)
-                        }
+                FocusShelfScreen(
+                    sections: homeSections,
+                    emptyMessage: L10n.text("library_empty"),
+                    actions: { game, games in homeActions(for: game, in: games) },
+                    onOpen: { game, games in
+                        carouselRequest = CarouselRequest(games: games, startId: game.id)
                     }
-                    .onChange(of: restoreScrollTarget) { _, newValue in
-                        guard let newValue else { return }
-                        if reduceMotion {
-                            proxy.scrollTo(newValue, anchor: .center)
-                        } else {
-                            withAnimation {
-                                proxy.scrollTo(newValue, anchor: .center)
-                            }
-                        }
-                        restoreScrollTarget = nil
+                ) {
+                    if showsSessionStatusNotice {
+                        sessionStatusNotice
+                            .padding(.bottom, 16)
                     }
                 }
             }
         }
         .fullScreenCover(item: $carouselRequest) { req in
-            GameCarouselView(request: req, onPlay: onPlay, onDismiss: { lastId in
+            GameCarouselView(request: req, onPlay: onPlay, onDismiss: { _ in
                 carouselRequest = nil
-                let source = carouselSourceFocus
-                carouselSourceFocus = nil
-                guard let lastId, let source else { return }
-                let target = HomeGameFocus(row: source.row, gameId: lastId)
-                restoreScrollTarget = target
-                Task { @MainActor in
-                    await Task.yield()
-                    focusedGame = target
-                }
             })
             .environment(viewModel)
         }
@@ -365,120 +303,142 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Resume Banner
+    // MARK: Focus shelf
 
-    private func resumeBanner(_ rs: ResumableSession) -> some View {
-        CloudResumableSessionBanner(
-            title: rs.game.title,
-            artworkURL: rs.game.heroBannerUrl,
-            expiresAt: rs.leftAt.addingTimeInterval(
-                ResumableSession.gracePeriod
-            ),
-            isEndEnabled: managedSession.map { canEndSession($0.serverSessionID) } ?? false,
-            onResume: { onResume(rs) },
-            onEnd: managedSession.map { lease in
-                { sessionToEnd = lease.serverSessionID }
-            }
-        )
-    }
-
-    private func discoveredSessionBanner(_ session: ActiveSessionInfo, game: GameInfo) -> some View {
-        CloudResumableSessionBanner(
-            title: game.title,
-            artworkURL: game.heroBannerUrl,
-            expiresAt: nil,
-            isResumeEnabled: endingDiscoveredSessionID == nil,
-            isEndEnabled: canEndSession(session.sessionId),
-            onResume: { onPlay(game) },
-            onEnd: { sessionToEnd = session.sessionId },
-            statusTitle: viewModel.activeSessionsLoadPhase == .loaded
-                ? L10n.text("session_active")
-                : L10n.text("last_known_session")
-        )
-    }
-
-    // MARK: Hero Banner
-
-    private func heroBanner(_ game: GameInfo) -> some View {
-        HeroBannerView(game: game, onPlay: onPlay)
-    }
-
-    // MARK: Game Row
-
-    private func gameRow(
-        row: HomeGameRow,
-        title: String,
-        games: [GameInfo],
-        badge: String? = nil,
-        isFavoritesRow: Bool = false
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 10) {
-                Text(title)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(.white)
-                if let badge {
-                    Text(badge)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.black)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(.green, in: Capsule())
-                }
-            }
-            .padding(.horizontal, 60)
-
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: 24) {
-                    ForEach(games) { game in
-                        let focus = HomeGameFocus(row: row, gameId: game.id)
-                        GameCardView(game: game) { onPlay(game) }
-                            .frame(width: 200)
-                            .id(focus)
-                            .focused($focusedGame, equals: focus)
-                            .contextMenu {
-                                Button {
-                                    carouselSourceFocus = focus
-                                    carouselRequest = CarouselRequest(games: games, startId: game.id)
-                                } label: {
-                                    Label("Info", systemImage: "info.circle")
-                                }
-                                if let session = viewModel.activeSessions.first(where: { session in
-                                    guard let appID = session.appId else { return false }
-                                    return game.variants.contains { $0.appId == appID }
-                                }) {
-                                    Button(L10n.text("end_session"), role: .destructive) {
-                                        sessionToEnd = session.sessionId
-                                    }
-                                    .disabled(!canEndSession(session.sessionId))
-                                }
-                                if isFavoritesRow {
-                                    Button {
-                                        viewModel.toggleFavorite(game.id)
-                                    } label: {
-                                        Label(L10n.text("remove_from_favorites"), systemImage: "star.slash.fill")
-                                    }
-                                }
-                            }
-                    }
-                }
-                .padding(.horizontal, 60)
-                .padding(.vertical, 20)
-            }
-            .focusSection()
-            .scrollClipDisabled()
+    private var homeSections: [FocusShelfSection] {
+        var sections: [FocusShelfSection] = []
+        var seen = Set<String>()
+        func unique(_ games: [GameInfo]) -> [GameInfo] {
+            games.filter { seen.insert($0.id).inserted }
         }
+
+        var continueGames: [GameInfo] = []
+        if let resumable = activeResumable {
+            continueGames.append(resumable.game)
+        }
+        if let game = discoveredSessionGame {
+            continueGames.append(game)
+        }
+        continueGames += viewModel.continuePlaying
+        continueGames = unique(continueGames)
+        if !continueGames.isEmpty {
+            sections.append(FocusShelfSection(
+                id: "continue",
+                title: L10n.text("resume_stream"),
+                games: continueGames,
+                badge: activeResumable != nil || viewModel.activeSessionsLoadPhase == .loaded
+                    ? L10n.text("session_active")
+                    : L10n.text("last_known_session")
+            ))
+        }
+
+        if !viewModel.recentlyPlayedGames.isEmpty {
+            sections.append(FocusShelfSection(
+                id: "recent",
+                title: L10n.text("recently_played"),
+                games: viewModel.recentlyPlayedGames
+            ))
+        }
+        if !viewModel.favoriteGames.isEmpty {
+            sections.append(FocusShelfSection(
+                id: "favorites",
+                title: L10n.text("favorites"),
+                games: viewModel.favoriteGames
+            ))
+        }
+        if !viewModel.libraryGames.isEmpty {
+            sections.append(FocusShelfSection(
+                id: "library",
+                title: L10n.text("library"),
+                games: viewModel.libraryGames
+            ))
+        }
+        return sections
     }
 
-    private enum HomeGameRow: Hashable {
-        case continuePlaying
-        case recent
-        case favorites
-    }
+    private func homeActions(for game: GameInfo, in games: [GameInfo]) -> [FocusShelfAction] {
+        var actions: [FocusShelfAction] = []
 
-    private struct HomeGameFocus: Hashable {
-        let row: HomeGameRow
-        let gameId: String
+        if let resumable = activeResumable, resumable.game.id == game.id {
+            actions.append(FocusShelfAction(
+                id: "resume",
+                title: L10n.text("resume"),
+                systemImage: "play.fill",
+                isProminent: true
+            ) {
+                onResume(resumable)
+            })
+            if let lease = managedSession {
+                actions.append(FocusShelfAction(
+                    id: "end",
+                    title: L10n.text("end_session"),
+                    systemImage: "stop.fill",
+                    isEnabled: canEndSession(lease.serverSessionID)
+                ) {
+                    sessionToEnd = lease.serverSessionID
+                })
+            }
+        } else if let session = discoveredSession, discoveredSessionGame?.id == game.id {
+            actions.append(FocusShelfAction(
+                id: "resume",
+                title: L10n.text("resume"),
+                systemImage: "play.fill",
+                isProminent: true,
+                isEnabled: endingDiscoveredSessionID == nil
+            ) {
+                onPlay(game)
+            })
+            actions.append(FocusShelfAction(
+                id: "end",
+                title: L10n.text("end_session"),
+                systemImage: "stop.fill",
+                isEnabled: canEndSession(session.sessionId)
+            ) {
+                sessionToEnd = session.sessionId
+            })
+        } else {
+            actions.append(FocusShelfAction(
+                id: "play",
+                title: L10n.text("play"),
+                systemImage: "play.fill",
+                isProminent: true
+            ) {
+                onPlay(game)
+            })
+            if let session = viewModel.activeSessions.first(where: { session in
+                guard let appID = session.appId else { return false }
+                return game.variants.contains { $0.appId == appID }
+            }) {
+                actions.append(FocusShelfAction(
+                    id: "end",
+                    title: L10n.text("end_session"),
+                    systemImage: "stop.fill",
+                    isEnabled: canEndSession(session.sessionId)
+                ) {
+                    sessionToEnd = session.sessionId
+                })
+            }
+        }
+
+        actions.append(FocusShelfAction(
+            id: "details",
+            title: L10n.text("details"),
+            systemImage: "info.circle"
+        ) {
+            carouselRequest = CarouselRequest(games: games, startId: game.id)
+        })
+
+        if game.isInLibrary {
+            let isFavorite = viewModel.favoriteIds.contains(game.id)
+            actions.append(FocusShelfAction(
+                id: "favorite",
+                title: L10n.text(isFavorite ? "remove_from_favorites" : "add_to_favorites"),
+                systemImage: isFavorite ? "star.fill" : "star"
+            ) {
+                viewModel.toggleFavorite(game.id)
+            })
+        }
+        return actions
     }
 
     // MARK: Skeleton Row
@@ -506,22 +466,5 @@ struct HomeView: View {
 
     private var emptyState: some View {
         CloudCatalogHomeEmptyState()
-    }
-}
-
-// MARK: - Hero Banner View
-
-private struct HeroBannerView: View {
-    let game: GameInfo
-    let onPlay: (GameInfo) -> Void
-
-    var body: some View {
-        CloudCatalogHeroBanner(
-            artworkURL: game.heroBannerUrl,
-            prefetchArtworkURL: game.heroImageUrl ?? game.heroBannerUrl,
-            actionTitle: L10n.text("play"),
-            actionSystemImage: "play.fill",
-            action: { onPlay(game) }
-        )
     }
 }

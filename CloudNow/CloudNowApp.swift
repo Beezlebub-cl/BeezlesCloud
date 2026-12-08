@@ -417,10 +417,16 @@ private struct AuthRestorationView: View {
             } else {
                 FullLibraryRefreshState()
             }
+            let galleryGames = arguments.contains("--cloudnow-ui-design-gallery")
+                ? DesignGalleryFixtures.games()
+                : []
+            let favoriteIds: Set<String> = galleryGames.isEmpty
+                ? ["fixture-racer"]
+                : DesignGalleryFixtures.favoriteIDs
             let viewModel = GamesViewModel(
-                mainGames: Self.fixtureGames + [Self.unownedStoreGame],
-                libraryGames: Self.fixtureGames,
-                favoriteIds: ["fixture-racer"],
+                mainGames: galleryGames + Self.fixtureGames + [Self.unownedStoreGame],
+                libraryGames: galleryGames + Self.fixtureGames,
+                favoriteIds: favoriteIds,
                 persistenceEnabled: false,
                 librarySyncClient: UITestLibrarySyncClient(mode: syncClientMode),
                 libraryRefreshScheduler: LibraryRefreshScheduler(
@@ -440,6 +446,9 @@ private struct AuthRestorationView: View {
             )
             if arguments.contains("--cloudnow-ui-gfn-free-membership") {
                 viewModel.subscription = Self.freeMembershipSubscription
+            }
+            if !galleryGames.isEmpty {
+                viewModel.recentlyPlayedIds = DesignGalleryFixtures.recentIDs
             }
             _viewModel = State(initialValue: viewModel)
         }
