@@ -21,6 +21,7 @@ struct LibraryView: View {
     @State private var carouselRequest: CarouselRequest?
     @State private var carouselRestoreFocusID: String?
     @State private var expandedGame: GameInfo?
+    @AppStorage("libraryUsesGridLayout") private var usesGridLayout = false
     @FocusState private var focusedGameId: String?
     private let columns = [
         GridItem(.adaptive(minimum: 220, maximum: 260), spacing: 40),
@@ -60,6 +61,16 @@ struct LibraryView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
+                    usesGridLayout.toggle()
+                } label: {
+                    Label(
+                        usesGridLayout ? "Shelf view" : "Grid view",
+                        systemImage: usesGridLayout ? "rectangle.split.3x1" : "square.grid.3x3"
+                    )
+                }
+                .accessibilityIdentifier("libraryLayoutToggleButton")
+
+                Button {
                     Task { await viewModel.refreshLibrary(authManager: authManager) }
                 } label: {
                     Label(L10n.text("reload_from_geforce_now"), systemImage: "arrow.clockwise")
@@ -89,9 +100,29 @@ struct LibraryView: View {
         }
     }
 
+    /// The calm shelf is the default; searching, filtering, or choosing grid view shows the grid.
+    @ViewBuilder
     private var gameContent: some View {
-        @Bindable var viewModel = viewModel
         let visibleGames = viewModel.filteredLibraryGames
+        let needsGrid = usesGridLayout
+            || !viewModel.librarySearchText.isEmpty
+            || !viewModel.libraryFilterState.isEmpty
+
+        if needsGrid {
+            gameGrid(visibleGames)
+        } else {
+            CalmLibraryShelf(
+                games: visibleGames,
+                onPlay: onPlay,
+                onSelect: { game in
+                    carouselRequest = CarouselRequest(games: visibleGames, startId: game.id)
+                }
+            )
+        }
+    }
+
+    private func gameGrid(_ visibleGames: [GameInfo]) -> some View {
+        @Bindable var viewModel = viewModel
 
         return GameGrid(
             games: visibleGames,
