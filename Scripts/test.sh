@@ -198,14 +198,19 @@ if [[ -n "$derived_data_path" ]]; then
     )
 fi
 
-case "$mode" in
-    unit)
-        test_command+=("-only-testing:CloudNowTests")
-        ;;
-    ui)
-        test_command+=("-only-testing:CloudNowUITests")
-        ;;
-esac
+# CLOUDNOW_ONLY_TESTING narrows the run to one target, class or test (used for design screenshots).
+if [[ -n "${CLOUDNOW_ONLY_TESTING:-}" ]]; then
+    test_command+=("-only-testing:$CLOUDNOW_ONLY_TESTING")
+else
+    case "$mode" in
+        unit)
+            test_command+=("-only-testing:CloudNowTests")
+            ;;
+        ui)
+            test_command+=("-only-testing:CloudNowUITests")
+            ;;
+    esac
+fi
 test_command+=(test)
 
 export LANG="en_US.UTF-8"

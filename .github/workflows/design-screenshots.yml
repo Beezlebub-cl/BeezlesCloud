@@ -1,0 +1,48 @@
+name: Design Screenshots
+
+# Runs the design gallery UI test on one macOS runner and uploads the Home and Library
+# screenshots, so layout changes can be reviewed before a TestFlight build.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+      CLOUDNOW_TEST_ARTIFACTS_DIR: ${{ github.workspace }}/TestArtifacts
+      CLOUDNOW_ONLY_TESTING: CloudNowUITests/CloudNowUITests/testDesignGalleryScreenshots
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Run design gallery test
+        # Coverage gates fail on a single-test run; the screenshots are what matter here.
+        continue-on-error: true
+        run: Scripts/test.sh --ui
+
+      - name: Export screenshots
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/screenshots"
+          shopt -s globstar nullglob
+          for bundle in TestArtifacts/**/*.xcresult; do
+            xcrun xcresulttool export attachments --path "$bundle" --output-path "$RUNNER_TEMP/screenshots"
+          done
+          ls -la "$RUNNER_TEMP/screenshots"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: design-screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: warn
+          retention-days: 7
