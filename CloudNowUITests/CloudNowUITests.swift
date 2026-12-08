@@ -2418,6 +2418,9 @@ final class CloudNowUITests: XCTestCase {
             "(\(language))",
             "-AppleLocale",
             localeIdentifier,
+            // Existing library tests drive the grid; the calm shelf is the app default.
+            "-libraryUsesGridLayout",
+            "YES",
         ]
         if let colorScheme {
             launchArguments += [
