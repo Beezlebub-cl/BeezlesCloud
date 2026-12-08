@@ -384,6 +384,7 @@ enum L10nDE {
         "server_returned_sdr": "Server lieferte SDR zurück",
         "decoder_returned_8_bit": "8-Bit-Ausgabe · Ursache unbekannt",
         "software_decoder": "Software-Dekodierer",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Fehlende Farbdaten",
         "unsupported_pixel_format": "Nicht unterstütztes Pixelformat",
         "unstable_playback": "Instabile Wiedergabe",

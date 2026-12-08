@@ -384,6 +384,7 @@ enum L10nFR {
         "server_returned_sdr": "Le serveur a renvoyé SDR",
         "decoder_returned_8_bit": "Sortie 8 bits · Cause inconnue",
         "software_decoder": "Décodeur logiciel",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Métadonnées couleur manquantes",
         "unsupported_pixel_format": "Format de pixel non pris en charge",
         "unstable_playback": "Lecture instable",

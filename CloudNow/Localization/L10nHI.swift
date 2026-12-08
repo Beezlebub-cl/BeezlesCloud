@@ -384,6 +384,7 @@ enum L10nHI {
         "server_returned_sdr": "Server returned SDR",
         "decoder_returned_8_bit": "8-बिट आउटपुट · कारण अज्ञात",
         "software_decoder": "Software decoder",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Missing color metadata",
         "unsupported_pixel_format": "Unsupported pixel format",
         "unstable_playback": "Unstable playback",

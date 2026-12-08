@@ -384,6 +384,7 @@ enum L10nAR {
         "server_returned_sdr": "الخادم أعاد SDR",
         "decoder_returned_8_bit": "خرج 8 بت · السبب غير معروف",
         "software_decoder": "فك ترميز برمجي",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "بيانات اللون الوصفية مفقودة",
         "unsupported_pixel_format": "تنسيق بكسل غير مدعوم",
         "unstable_playback": "تشغيل غير مستقر",

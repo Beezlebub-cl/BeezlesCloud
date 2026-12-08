@@ -653,6 +653,8 @@ nonisolated struct GFNColorNegotiation: Codable, Equatable {
     var sessionRequest: GFNSessionColorRequest?
     var serverDynamicRange: GFNSessionDynamicRange?
     var decoderPath: VideoDecoderPath?
+    /// VideoToolbox's own report for the H.265 session; false means it chose a software decoder.
+    var videoToolboxHardwareDecode: Bool?
 }
 
 nonisolated struct StreamColorState: Codable, Equatable {
@@ -664,6 +666,11 @@ nonisolated struct StreamColorState: Codable, Equatable {
     var fallbackReason: ColorFallbackReason?
     var decodedChromaFormat: ChromaFormat?
     var gfn: GFNColorNegotiation?
+
+    /// True when frames are known to be decoded in software, by WebRTC or by VideoToolbox.
+    var isSoftwareDecoding: Bool {
+        gfn?.decoderPath == .softwareI420 || gfn?.videoToolboxHardwareDecode == false
+    }
 
     var gfnFallbackReason: ColorFallbackReason? {
         guard let gfn else { return nil }
@@ -677,7 +684,7 @@ nonisolated struct StreamColorState: Codable, Equatable {
         if requestedHDR, gfn.serverDynamicRange == .sdr, detectedMode != .hdr10 {
             return .serverReturnedSDR
         }
-        if gfn.decoderPath == .softwareI420 {
+        if gfn.decoderPath == .softwareI420 || gfn.videoToolboxHardwareDecode == false {
             return .softwareDecoder
         }
         if requestedMode.bitDepth > 8, detectedMode == .sdr8 || detectedMode == .unknown8Bit {

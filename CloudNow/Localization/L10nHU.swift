@@ -388,6 +388,7 @@ enum L10nHU {
         "server_returned_sdr": "A szerver SDR-t adott vissza",
         "decoder_returned_8_bit": "8 bites kimenet · Ismeretlen ok",
         "software_decoder": "Szoftveres dekóder",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Hiányzó színmetaadatok",
         "unsupported_pixel_format": "Nem támogatott pixelformátum",
         "unstable_playback": "Instabil lejátszás",

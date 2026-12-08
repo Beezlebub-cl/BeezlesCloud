@@ -384,6 +384,7 @@ enum L10nHE {
         "server_returned_sdr": "השרת החזיר SDR",
         "decoder_returned_8_bit": "פלט של 8 סיביות · הסיבה לא ידועה",
         "software_decoder": "מפענח תוכנתי",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "חסרים מטא־נתוני צבע",
         "unsupported_pixel_format": "תבנית פיקסלים לא נתמכת",
         "unstable_playback": "ניגון לא יציב",

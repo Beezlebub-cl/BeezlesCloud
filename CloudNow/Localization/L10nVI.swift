@@ -414,6 +414,7 @@ enum L10nVI {
         "server_returned_sdr": "Máy chủ trả về SDR",
         "decoder_returned_8_bit": "Đầu ra 8 bit · Chưa rõ nguyên nhân",
         "software_decoder": "Bộ giải mã phần mềm",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Thiếu metadata màu",
         "unsupported_pixel_format": "Định dạng pixel không hỗ trợ",
         "unstable_playback": "Phát không ổn định",

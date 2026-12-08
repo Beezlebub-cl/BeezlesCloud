@@ -58,6 +58,7 @@ struct StreamView: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var streamController = GFNStreamController()
     @State private var overlayState: StreamOverlayState = .none
+    @State private var softwareDecodeNoticeShown = false
     @State private var showExitConfirmation = false
     @State private var loadingPhase: LoadingPhase = .finding
     @State private var createdSession: SessionInfo?
@@ -428,6 +429,20 @@ struct StreamView: View {
                         .fixedSize()
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                         .transition(.opacity)
+                    }
+
+                    if streamController.colorState.isSoftwareDecoding,
+                       !softwareDecodeNoticeShown,
+                       overlayState == .none
+                    {
+                        SoftwareDecodeNotice()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                            .padding(.top, 48)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .task {
+                                try? await Task.sleep(for: .seconds(8))
+                                withAnimation { softwareDecodeNoticeShown = true }
+                            }
                     }
 
                     if let countdown = streamController.sessionCountdown,
@@ -1737,4 +1752,27 @@ private final class StreamLoadingProgressLifecycle {
     var prepareStartedAt: Date?
     var prepareEta: TimeInterval?
     var prepareEtaAt: Date?
+}
+
+/// One-time notice when the stream falls back to software decoding, which can drop frames.
+private struct SoftwareDecodeNotice: View {
+    var body: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.title3)
+                .foregroundStyle(.yellow)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(L10n.text("software_decoder"))
+                    .font(.headline)
+                Text(L10n.text("software_decoder_hint"))
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 18)
+        .frame(maxWidth: 900, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .accessibilityElement(children: .combine)
+    }
 }

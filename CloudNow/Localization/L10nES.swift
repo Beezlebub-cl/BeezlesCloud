@@ -384,6 +384,7 @@ enum L10nES {
         "server_returned_sdr": "El servidor devolvió SDR",
         "decoder_returned_8_bit": "Salida de 8 bits · Motivo desconocido",
         "software_decoder": "Decodificador software",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Faltan metadatos de color",
         "unsupported_pixel_format": "Formato de píxel no compatible",
         "unstable_playback": "Reproducción inestable",

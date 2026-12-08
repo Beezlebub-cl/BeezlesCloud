@@ -414,6 +414,7 @@ enum L10nUK {
         "server_returned_sdr": "Сервер повернув SDR",
         "decoder_returned_8_bit": "8-бітний вивід · Причина невідома",
         "software_decoder": "Програмний декодер",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Відсутні метадані кольору",
         "unsupported_pixel_format": "Непідтримуваний формат пікселя",
         "unstable_playback": "Нестабільне відтворення",

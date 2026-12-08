@@ -457,7 +457,11 @@ private struct CoreStatsColumn: View {
                         value: L10n.requestedColorLabel(range: gfn.sessionRequest?.dynamicRange, bitDepth: colorState.requestedMode.bitDepth)
                     )
                     StatsRow(label: L10n.text("server_dynamic_range"), value: serverDynamicRange)
-                    StatsRow(label: L10n.text("decoded_format"), value: videoFormatValue)
+                    StatsRow(
+                        label: L10n.text("decoded_format"),
+                        value: videoFormatValue,
+                        warning: colorState.isSoftwareDecoding
+                    )
                     if let fallback = colorState.gfnFallbackReason {
                         StatsRow(
                             label: L10n.text("fallback"),
@@ -536,7 +540,9 @@ private struct CoreStatsColumn: View {
         if let chromaFormat = colorState.decodedChromaFormat {
             parts.append(chromaFormat.label)
         }
-        if stats.powerEfficientDecoder == true {
+        if colorState.isSoftwareDecoding {
+            parts.append("SW")
+        } else if colorState.gfn?.videoToolboxHardwareDecode == true || stats.powerEfficientDecoder == true {
             parts.append("HW")
         }
         return parts.joined(separator: " · ")
@@ -596,7 +602,8 @@ private struct DebugStatsColumn: View {
             if !stats.decoderImplementation.isEmpty {
                 StatsRow(
                     label: L10n.text("decoder"),
-                    value: decoderValue
+                    value: decoderValue,
+                    warning: colorState.isSoftwareDecoding
                 )
             }
             if stats.inputDropped > 0 {
@@ -634,9 +641,18 @@ private struct DebugStatsColumn: View {
         }
     }
 
+    /// Prefers what the pipeline observed over WebRTC's power-efficiency flag, which a custom
+    /// decoder cannot set reliably.
     private var decoderValue: String {
-        let hardware = stats.powerEfficientDecoder == true ? " (\(L10n.text("hardware")))" : ""
-        return stats.decoderImplementation + hardware
+        let path: String
+        if colorState.isSoftwareDecoding {
+            path = " (\(L10n.text("software_decoder")))"
+        } else if colorState.gfn?.videoToolboxHardwareDecode == true || stats.powerEfficientDecoder == true {
+            path = " (\(L10n.text("hardware")))"
+        } else {
+            path = ""
+        }
+        return stats.decoderImplementation + path
     }
 }
 

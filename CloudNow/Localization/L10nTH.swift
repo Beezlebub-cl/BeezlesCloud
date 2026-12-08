@@ -414,6 +414,7 @@ enum L10nTH {
         "server_returned_sdr": "เซิร์ฟเวอร์ส่ง SDR กลับมา",
         "decoder_returned_8_bit": "เอาต์พุต 8 บิต · ไม่ทราบสาเหตุ",
         "software_decoder": "ตัวถอดรหัสซอฟต์แวร์",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "ไม่มี metadata สี",
         "unsupported_pixel_format": "รูปแบบพิกเซลไม่รองรับ",
         "unstable_playback": "การเล่นไม่เสถียร",

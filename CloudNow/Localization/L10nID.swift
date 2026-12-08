@@ -388,6 +388,7 @@ enum L10nID {
         "server_returned_sdr": "Server mengembalikan SDR",
         "decoder_returned_8_bit": "Output 8-bit · Penyebab tidak diketahui",
         "software_decoder": "Dekoder perangkat lunak",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Metadata warna hilang",
         "unsupported_pixel_format": "Format piksel tidak didukung",
         "unstable_playback": "Pemutaran tidak stabil",

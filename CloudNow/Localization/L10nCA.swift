@@ -384,6 +384,7 @@ enum L10nCA {
         "server_returned_sdr": "El servidor ha retornat SDR",
         "decoder_returned_8_bit": "Sortida de 8 bits · Motiu desconegut",
         "software_decoder": "Descodificador programari",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Falten metadades de color",
         "unsupported_pixel_format": "Format de píxel no compatible",
         "unstable_playback": "Reproducció inestable",

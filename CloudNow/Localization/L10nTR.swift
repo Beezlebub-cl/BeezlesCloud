@@ -414,6 +414,7 @@ enum L10nTR {
         "server_returned_sdr": "Sunucu SDR döndürdü",
         "decoder_returned_8_bit": "8 bit çıkış · Nedeni bilinmiyor",
         "software_decoder": "Yazılım kod çözücü",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Renk meta verisi eksik",
         "unsupported_pixel_format": "Desteklenmeyen piksel biçimi",
         "unstable_playback": "Kararsız oynatma",

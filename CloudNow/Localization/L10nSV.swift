@@ -414,6 +414,7 @@ enum L10nSV {
         "server_returned_sdr": "Servern returnerade SDR",
         "decoder_returned_8_bit": "8-bitars utgång · Okänd orsak",
         "software_decoder": "Programvaruavkodare",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Saknar färgmetadata",
         "unsupported_pixel_format": "Pixelformat stöds inte",
         "unstable_playback": "Instabil uppspelning",

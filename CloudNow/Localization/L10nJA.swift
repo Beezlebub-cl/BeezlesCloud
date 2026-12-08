@@ -388,6 +388,7 @@ enum L10nJA {
         "server_returned_sdr": "サーバーが SDR を返しました",
         "decoder_returned_8_bit": "8 ビット出力 · 原因不明",
         "software_decoder": "ソフトウェア デコーダ",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "色メタデータ不足",
         "unsupported_pixel_format": "未対応のピクセル形式",
         "unstable_playback": "不安定な再生",

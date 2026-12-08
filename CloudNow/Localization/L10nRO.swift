@@ -414,6 +414,7 @@ enum L10nRO {
         "server_returned_sdr": "Serverul a returnat SDR",
         "decoder_returned_8_bit": "Ieșire pe 8 biți · Cauză necunoscută",
         "software_decoder": "Decodor software",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Metadate de culoare lipsă",
         "unsupported_pixel_format": "Format pixel nesuportat",
         "unstable_playback": "Redare instabilă",

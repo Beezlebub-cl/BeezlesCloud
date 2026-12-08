@@ -414,6 +414,7 @@ enum L10nRU {
         "server_returned_sdr": "Сервер вернул SDR",
         "decoder_returned_8_bit": "Вывод 8 бит · Причина неизвестна",
         "software_decoder": "Программный декодер",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Отсутствуют метаданные цвета",
         "unsupported_pixel_format": "Неподдерживаемый формат пикселя",
         "unstable_playback": "Нестабильное воспроизведение",

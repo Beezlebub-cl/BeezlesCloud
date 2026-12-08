@@ -414,6 +414,7 @@ enum L10nNB {
         "server_returned_sdr": "Serveren returnerte SDR",
         "decoder_returned_8_bit": "8-biters utgang · Ukjent årsak",
         "software_decoder": "Programvaredkoder",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Manglende fargemetadata",
         "unsupported_pixel_format": "Ustøttet pikselformat",
         "unstable_playback": "Ustabil avspilling",

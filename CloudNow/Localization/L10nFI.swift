@@ -384,6 +384,7 @@ enum L10nFI {
         "server_returned_sdr": "Palvelin palautti SDR:n",
         "decoder_returned_8_bit": "8-bittinen lähtö · Syy tuntematon",
         "software_decoder": "Ohjelmistopurkaja",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Väritiedot puuttuvat",
         "unsupported_pixel_format": "Ei tuettu pikselimuoto",
         "unstable_playback": "Epävakaa toisto",

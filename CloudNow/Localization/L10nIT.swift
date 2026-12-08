@@ -388,6 +388,7 @@ enum L10nIT {
         "server_returned_sdr": "Il server ha restituito SDR",
         "decoder_returned_8_bit": "Uscita a 8 bit · Causa sconosciuta",
         "software_decoder": "Decoder software",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Metadati colore mancanti",
         "unsupported_pixel_format": "Formato pixel non supportato",
         "unstable_playback": "Riproduzione instabile",

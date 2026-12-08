@@ -388,6 +388,7 @@ enum L10nKO {
         "server_returned_sdr": "서버가 SDR 반환",
         "decoder_returned_8_bit": "8비트 출력 · 원인 알 수 없음",
         "software_decoder": "소프트웨어 디코더",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "색상 메타데이터 누락",
         "unsupported_pixel_format": "지원되지 않는 픽셀 형식",
         "unstable_playback": "불안정한 재생",

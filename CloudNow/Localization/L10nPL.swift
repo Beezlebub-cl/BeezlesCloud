@@ -414,6 +414,7 @@ enum L10nPL {
         "server_returned_sdr": "Serwer zwrócił SDR",
         "decoder_returned_8_bit": "Wyjście 8-bitowe · Nieznana przyczyna",
         "software_decoder": "Dekoder programowy",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Brak metadanych koloru",
         "unsupported_pixel_format": "Nieobsługiwany format piksela",
         "unstable_playback": "Niestabilne odtwarzanie",

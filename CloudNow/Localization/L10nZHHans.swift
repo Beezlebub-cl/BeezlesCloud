@@ -414,6 +414,7 @@ enum L10nZHHans {
         "server_returned_sdr": "服务器返回 SDR",
         "decoder_returned_8_bit": "8 位输出 · 原因未知",
         "software_decoder": "软件解码器",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "缺少颜色元数据",
         "unsupported_pixel_format": "不支持的像素格式",
         "unstable_playback": "播放不稳定",

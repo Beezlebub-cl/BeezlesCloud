@@ -384,6 +384,7 @@ enum L10nEL {
         "server_returned_sdr": "Ο διακομιστής επέστρεψε SDR",
         "decoder_returned_8_bit": "Έξοδος 8 bit · Άγνωστη αιτία",
         "software_decoder": "Αποκωδικοποιητής λογισμικού",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Λείπουν μεταδεδομένα χρώματος",
         "unsupported_pixel_format": "Μη υποστηριζόμενη μορφή pixel",
         "unstable_playback": "Μη σταθερή αναπαραγωγή",

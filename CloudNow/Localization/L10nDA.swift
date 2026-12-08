@@ -384,6 +384,7 @@ enum L10nDA {
         "server_returned_sdr": "Serveren returnerede SDR",
         "decoder_returned_8_bit": "8-bit output · Ukendt årsag",
         "software_decoder": "Softwaredekoder",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Manglende farvemetadata",
         "unsupported_pixel_format": "Ikke understøttet pixelformat",
         "unstable_playback": "Ustabil afspilning",

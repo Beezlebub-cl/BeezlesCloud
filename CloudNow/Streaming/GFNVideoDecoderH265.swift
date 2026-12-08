@@ -7,6 +7,23 @@ import VideoToolbox
 
 private nonisolated let h265Log = Logger(subsystem: "com.owenselles.CloudNow2", category: "H265Decoder")
 
+/// Latest hardware-acceleration report from the H.265 VideoToolbox session; nil when unknown.
+///
+/// The session is created without requiring hardware, so VideoToolbox may pick a software
+/// decoder (for example for 4:4:4). Frames still arrive as pixel buffers, so the renderer cannot
+/// tell the difference; this report can.
+nonisolated enum VideoToolboxDecodeStatus {
+    private static let state = Mutex<Bool?>(nil)
+
+    static var usesHardware: Bool? {
+        state.withLock { $0 }
+    }
+
+    static func record(_ usesHardware: Bool?) {
+        state.withLock { $0 = usesHardware }
+    }
+}
+
 /// Zero-copy view of an Annex-B access unit plus the one-copy AVCC conversion used by VideoToolbox.
 nonisolated enum H265AnnexBConverter {
     struct NALUnit: Equatable, Sendable {
@@ -196,6 +213,7 @@ final nonisolated class CloudVideoDecoderH265: NSObject, LKRTCVideoDecoder, @unc
 
     func release() -> NSInteger {
         destroySession()
+        VideoToolboxDecodeStatus.record(nil)
         videoFormat = nil
         parameterSetSignature = nil
         callback = nil
@@ -297,6 +315,16 @@ final nonisolated class CloudVideoDecoderH265: NSObject, LKRTCVideoDecoder, @unc
             return false
         }
         VTSessionSetProperty(newSession, key: kVTDecompressionPropertyKey_RealTime, value: kCFBooleanTrue)
+        var usesHardware: CFTypeRef?
+        let queryStatus = VTSessionCopyProperty(
+            newSession,
+            key: kVTDecompressionPropertyKey_UsingHardwareAcceleratedVideoDecoder,
+            allocator: kCFAllocatorDefault,
+            valueOut: &usesHardware
+        )
+        let isHardware = queryStatus == noErr ? usesHardware as? Bool : nil
+        VideoToolboxDecodeStatus.record(isHardware)
+        h265Log.info("VideoToolbox H.265 session hardware=\(isHardware.map(String.init(describing:)) ?? "unknown", privacy: .public)")
         session = newSession
         return true
     }

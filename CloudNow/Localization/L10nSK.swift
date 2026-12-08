@@ -414,6 +414,7 @@ enum L10nSK {
         "server_returned_sdr": "Server vrátil SDR",
         "decoder_returned_8_bit": "8-bitový výstup · Neznáma príčina",
         "software_decoder": "Softvérový dekodér",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Chýbajú metadáta farieb",
         "unsupported_pixel_format": "Nepodporovaný formát pixelov",
         "unstable_playback": "Nestabilné prehrávanie",

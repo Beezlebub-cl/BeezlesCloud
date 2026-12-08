@@ -414,6 +414,7 @@ enum L10nMS {
         "server_returned_sdr": "Pelayan memulangkan SDR",
         "decoder_returned_8_bit": "Output 8-bit · Punca tidak diketahui",
         "software_decoder": "Penyahkod perisian",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Metadata warna hilang",
         "unsupported_pixel_format": "Format piksel tidak disokong",
         "unstable_playback": "Main balik tidak stabil",

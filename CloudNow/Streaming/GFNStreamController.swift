@@ -1879,6 +1879,10 @@ final class GFNStreamController: NSObject {
         }
 
         previousVideoStats = sample
+        let videoToolboxHardware = VideoToolboxDecodeStatus.usesHardware
+        if colorState.gfn != nil, colorState.gfn?.videoToolboxHardwareDecode != videoToolboxHardware {
+            colorState.gfn?.videoToolboxHardwareDecode = videoToolboxHardware
+        }
         if next != stats {
             stats = next
         }

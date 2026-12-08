@@ -414,6 +414,7 @@ enum L10nPTBR {
         "server_returned_sdr": "O servidor retornou SDR",
         "decoder_returned_8_bit": "Saída de 8 bits · Causa desconhecida",
         "software_decoder": "Decodificador de software",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Metadados de cor ausentes",
         "unsupported_pixel_format": "Formato de pixel não compatível",
         "unstable_playback": "Reprodução instável",

@@ -384,6 +384,7 @@ enum L10nCS {
         "server_returned_sdr": "Server vrátil SDR",
         "decoder_returned_8_bit": "8bitový výstup · Příčina neznámá",
         "software_decoder": "Softwarový dekodér",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Chybí barevná metadata",
         "unsupported_pixel_format": "Nepodporovaný formát pixelů",
         "unstable_playback": "Nestabilní přehrávání",

@@ -388,6 +388,7 @@ enum L10nHR {
         "server_returned_sdr": "Poslužitelj je vratio SDR",
         "decoder_returned_8_bit": "8-bitni izlaz · Nepoznat uzrok",
         "software_decoder": "Softverski dekoder",
+        "software_decoder_hint": "Video may stutter. In Settings, set Chroma Sampling to 4:2:0 or lower the resolution.",
         "missing_color_metadata": "Nedostaju metapodaci boje",
         "unsupported_pixel_format": "Nepodržani format piksela",
         "unstable_playback": "Nestabilna reprodukcija",
