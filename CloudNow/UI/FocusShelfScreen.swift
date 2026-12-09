@@ -254,7 +254,9 @@ struct FocusShelfScreen<Accessory: View>: View {
         .handlesShelfControllerNavigation(
             isEnabled: focus == .shelf,
             onPrevious: { switchSection(by: -1) },
-            onNext: { switchSection(by: 1) }
+            onNext: { switchSection(by: 1) },
+            onPreviousItem: { move(by: -1) },
+            onNextItem: { move(by: 1) }
         )
         .accessibilityLabel(currentGame?.title ?? "")
         .accessibilityHint(currentSection?.title ?? "")

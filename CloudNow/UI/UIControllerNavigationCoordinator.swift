@@ -65,12 +65,19 @@ final class UIControllerNavigationCoordinator {
         id: UUID,
         mode: UIControllerNavigationMode,
         onPrevious: @escaping () -> Void = {},
-        onNext: @escaping () -> Void = {}
+        onNext: @escaping () -> Void = {},
+        onPreviousItem: @escaping () -> Void = {},
+        onNextItem: @escaping () -> Void = {}
     ) {
         let context = Context(
             id: id,
             mode: mode,
-            actions: Actions(previous: onPrevious, next: onNext)
+            actions: Actions(
+                previous: onPrevious,
+                next: onNext,
+                previousItem: onPreviousItem,
+                nextItem: onNextItem
+            )
         )
 
         if let index = contexts.firstIndex(where: { $0.id == id }) {
@@ -151,8 +158,15 @@ final class UIControllerNavigationCoordinator {
             gamepad.leftThumbstick.right.pressedChangedHandler = nextHandler
             gamepad.rightThumbstick.right.pressedChangedHandler = nextHandler
         case .shelf:
-            // Thumbsticks stay with the focus engine, which moves through the shelf;
-            // the shoulders switch shelf sections.
+            // The shelf is one focusable control, so the focus engine never moves along it
+            // for a thumbstick (only the D-pad sends move commands). The sticks step through
+            // titles here and the shoulders switch shelf sections.
+            let previousItemHandler = handler(for: actions.previousItem, expectedMode: .shelf, requiresUnobscuredUI: true)
+            let nextItemHandler = handler(for: actions.nextItem, expectedMode: .shelf, requiresUnobscuredUI: true)
+            gamepad.leftThumbstick.left.pressedChangedHandler = previousItemHandler
+            gamepad.rightThumbstick.left.pressedChangedHandler = previousItemHandler
+            gamepad.leftThumbstick.right.pressedChangedHandler = nextItemHandler
+            gamepad.rightThumbstick.right.pressedChangedHandler = nextItemHandler
             gamepad.leftShoulder.pressedChangedHandler = handler(
                 for: actions.previous,
                 expectedMode: .shelf,
@@ -213,6 +227,8 @@ final class UIControllerNavigationCoordinator {
     private struct Actions {
         var previous: () -> Void = {}
         var next: () -> Void = {}
+        var previousItem: () -> Void = {}
+        var nextItem: () -> Void = {}
     }
 
     private struct Context {
@@ -275,6 +291,8 @@ private struct ShelfControllerNavigation: ViewModifier {
     let isEnabled: Bool
     let onPrevious: () -> Void
     let onNext: () -> Void
+    let onPreviousItem: () -> Void
+    let onNextItem: () -> Void
 
     func body(content: Content) -> some View {
         content
@@ -294,7 +312,9 @@ private struct ShelfControllerNavigation: ViewModifier {
                 id: contextID,
                 mode: .shelf,
                 onPrevious: onPrevious,
-                onNext: onNext
+                onNext: onNext,
+                onPreviousItem: onPreviousItem,
+                onNextItem: onNextItem
             )
         } else {
             coordinator.deactivateContext(id: contextID)
@@ -324,12 +344,16 @@ extension View {
     func handlesShelfControllerNavigation(
         isEnabled: Bool,
         onPrevious: @escaping () -> Void,
-        onNext: @escaping () -> Void
+        onNext: @escaping () -> Void,
+        onPreviousItem: @escaping () -> Void,
+        onNextItem: @escaping () -> Void
     ) -> some View {
         modifier(ShelfControllerNavigation(
             isEnabled: isEnabled,
             onPrevious: onPrevious,
-            onNext: onNext
+            onNext: onNext,
+            onPreviousItem: onPreviousItem,
+            onNextItem: onNextItem
         ))
     }
 }
